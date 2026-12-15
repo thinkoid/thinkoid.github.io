@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>tyler — Thinkoid</title>
-  <meta name="description" content="Thinkoid tyler project: a Wayland tiling compositor written by Claude.">
+  <meta name="description" content="tyler: a single-file Wayland tiling compositor on wlroots and SceneFX, descending from dwm through tyler-classic.">
 
   <link rel="stylesheet" href="css/simple.css">
 </head>
@@ -22,41 +22,59 @@
     <h1>tyler</h1>
 
     <p class="story">
-      tyler is a dwm-descendant tiling compositor for Wayland — a single
-      C file of roughly 3,200 lines on wlroots, configured by recompiling
-      its header, in the suckless tradition. It began as an X11 window
-      manager grown from dwm; when a survey of the Wayland tiling
-      landscape kept finding the same gaps — urgency that gets dropped,
-      empty outputs that cannot hold focus, layouts shredded by
-      hibernate/resume output churn, patch stacks that rot — the verdict
-      was to own the monolith: rewrite the window manager one platform up,
-      with dwl as template and debugging reference, and turn every upstream
-      complaint into a design criterion.
+      tyler is a single-file Wayland tiling compositor on wlroots and
+      SceneFX, configured by editing a header and recompiling in the
+      suckless tradition. Its lineage runs in two hops. In April 2020,
+      <a href="tyler-classic.html">tyler-classic</a> began as a
+      from-scratch X11 window manager written with dwm as template and
+      Xlib reference — unmapping hidden windows rather than parking them
+      offscreen, keeping a true MRU focus stack, and learning by v0.5
+      that dropping the status bar costs more in marshaling than drawing
+      it in-house. After six years of daily use on X11, surveying
+      Wayland compositors kept turning up the same gaps — dropped
+      urgency, empty outputs that cannot hold focus, layouts shredded by
+      hibernate/resume output churn, rotting patch stacks. The pattern
+      repeated one platform up: use dwl the way classic had used dwm, as
+      reference rather than fork, and carry the settled design across
+      the protocol boundary intact.
     </p>
 
     <p class="story">
-      The scope is a complete daily desktop living <em>inside</em> the
-      compositor: master/stack tiling with per-screen tags, sloppy focus
-      over a global focus stack, a compositor-drawn status bar with color
-      escapes, an integrated dmenu-style launcher (no grabs — the
-      compositor owns the keyboard), internal scene-to-PNG screenshots,
-      clipboard and primary selection, server-side decorations, per-device
-      libinput policy, media keys, and per-output state that survives
-      outputs dying and returning. No Xwayland, no layer-shell, no helper
-      clients — a deliberately minimal protocol surface.
+      The core conviction is that everything the desktop needs lives
+      <em>inside</em> the compositor. Master/stack and monocle tiling
+      with per-screen tags, sloppy focus over a global MRU stack, a
+      compositor-drawn <code>fcft</code> status bar with color escapes,
+      an integrated dmenu-style launcher (no grabs — the compositor owns
+      the keyboard), internal scene-to-PNG screenshots, clipboard and
+      primary selection, server-side decorations, process-ancestry
+      window swallowing, per-device libinput policy, live color reloads
+      on <code>SIGUSR1</code>, and per-output state that survives
+      outputs dying and returning. No Xwayland, no layer-shell, no
+      helper clients — a deliberately minimal protocol surface.
     </p>
 
     <p class="story">
-      It went from an empty repository to a daily driver in roughly
-      <strong>three hours</strong> of working time, spread across a
-      handful of sittings. The code was written almost entirely by
-      <strong>Claude</strong> (Anthropic), with minimal intervention
-      from me.  My contributions were design verdicts, taste, and
-      testing in the saddle. Every feature landed with a headless oracle
-      proving it — scripted virtual input, protocol traces, and
-      pixel-verified bar dumps — before it ever touched real hardware,
-      and each commit is co-signed by a freshly-invented,
-      insult-mastering pirate.
+      The Wayland repository opened on August&nbsp;21, 2026; by early
+      September it had replaced X11 in daily use. September hardened the
+      compositor on real multi-monitor setups — notably a quit-time
+      segfault that single-display tests could never trigger, because
+      closing the last output leaves no surviving screen to draw, which
+      became the tree's first automated teardown oracle. October moved
+      the renderer onto wlroots&nbsp;0.20 and SceneFX&nbsp;0.5 for
+      clipped rounded corners and focused-window glow, alongside monocle
+      mode, pointer confinement, and keyboard-backlight timeouts.
+      November and December added live palette reloads without
+      restarting the session, <code>nl80211</code> Wi-Fi telemetry in
+      the status feeder, and window swallowing.
+    </p>
+
+    <p class="story">
+      Changes are verified headless before touching a live display:
+      software-rendered wlroots driven by virtual keyboard and pointer
+      injectors, <code>WAYLAND_DEBUG</code> geometry traces, and pixel
+      dumps of the bar. Much of the C was written with Claude, steered
+      by design verdicts, review, and daily testing in the saddle;
+      tyler-classic remains alongside it as the X11 fallback seat.
     </p>
 
     <nav aria-label="Primary">
