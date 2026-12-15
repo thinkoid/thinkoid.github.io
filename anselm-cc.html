@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Anselm's C Compiler — Thinkoid</title>
+  <meta name="description" content="anselm-cc: a self-hosting C89 compiler written in C89, with literal execution guarantees on x86-64 and AArch64.">
+
+  <link rel="stylesheet" href="css/simple.css">
+</head>
+
+<body>
+  <main>
+    <a href="./">
+      <img
+        class="logo"
+        src="img/transparent-logo-invert.png"
+        alt="Thinkoid">
+    </a>
+
+    <h1>Anselm's C Compiler</h1>
+
+    <p class="story">
+      anselm-cc is a C89 compiler written in C89, targeting native LP64
+      on x86-64 (System&nbsp;V AMD64) and AArch64 (AAPCS64). Its
+      architecture draws on Dennis Ritchie's Seventh Edition Unix
+      compiler: a thin driver hands preprocessing and linking to the
+      host toolchain, while a two-pass core — <code>c0</code> parsing to
+      a compact binary IR and <code>c1</code> emitting native assembly —
+      does the compiling. Where a 1970s PDP-11 technique still buys
+      simplicity on a 64-bit machine, it stays; the whole compiler sits
+      in roughly 28,000 lines of C89, with no SSA middle end and no
+      third-party libraries.
+    </p>
+
+    <p class="story">
+      Modern C compilers treat undefined behavior as an optimization
+      license, turning ordinary C into a negotiation with the optimizer.
+      anselm-cc takes the older contract and writes it down. A standing
+      set of language guarantees fixes what C89 leaves undefined or
+      implementation-defined: signed arithmetic wraps in two's
+      complement, shifts reduce modulo operand width, pointer arithmetic
+      and comparison are address arithmetic, arguments evaluate left to
+      right, string literals are writable objects, and a local keeps one
+      fixed stack slot for its activation. By default, translation is
+      literal — what the source writes is what the processor runs.
+      Opting into <code>-O</code> adds register promotion, constant
+      folding, algebraic simplification, a Ritchie-style peephole pass,
+      and leaf-frame omission with static-leaf inlining, while
+      <code>-g</code> emits DWARF-4 line tables, variables, and types;
+      neither breaks a guarantee.
+    </p>
+
+    <p class="story">
+      The compiler bootstraps to a clean fixed point: stage&nbsp;1 and
+      stage&nbsp;2 compile its own sources to byte-for-byte identical
+      assembly, object files, and binaries on both architectures. Every
+      guarantee is pinned by an executable corpus, and millions of
+      differential ABI probes check its code generation against Clang.
+      Beyond its own tree, anselm-cc builds real C89 libraries and tools
+      — including <a href="libfaxtiff.html">libfaxtiff</a>,
+      <a href="libccittfax.html">libccittfax</a>, and NASA NAIF's
+      2,668-file CSPICE toolkit, matching <code>gcc -std=c89 -O2</code>
+      bit for bit on floating-point ephemeris runs.
+    </p>
+
+    <nav aria-label="Primary">
+      <a href="https://github.com/thinkoid/anselm-cc/blob/master/docs/GUARANTEES.md">
+        the language guarantees, on github<span aria-hidden="true"> →</span>
+      </a>
+      <a href="https://github.com/thinkoid/anselm-cc">
+        source, on github<span aria-hidden="true"> →</span>
+      </a>
+      <a href="./">
+        <span aria-hidden="true">← </span>thinkoid.org
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
